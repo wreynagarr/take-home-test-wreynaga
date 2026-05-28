@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.db
+*.db-shm
+*.db-wal
+*.log
+TestResults/
+
+# Angular
+frontend/loan-app/node_modules/
+frontend/loan-app/dist/
+frontend/loan-app/.angular/
+
+# Docker
+.dockerignore
+
+# OS
+.DS_Store
+Thumbs.db

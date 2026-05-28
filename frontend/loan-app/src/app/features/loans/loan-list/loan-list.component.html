@@ -1,0 +1,156 @@
+<div class="page-wrapper">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-content">
+      <div>
+        <h1 class="page-title">Loan Management</h1>
+        @if (!loading() && !error()) {
+          <p class="page-subtitle">
+            {{ loans().length }} loans · {{ activeLoanCount }} active ·
+            Portfolio: {{ totalPortfolio | currency }}
+          </p>
+        }
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" (click)="openCreateModal()">
+          + New Loan
+        </button>
+        <span class="header-user">
+          @if (username()) { {{ username() }} }
+        </span>
+        <button class="btn btn-outline btn-sm" (click)="logout()">
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="page-main">
+
+    <!-- Error state -->
+    @if (error()) {
+      <div class="alert alert-error">
+        <span class="alert-icon">⚠</span>
+        <div>
+          <strong>Could not load loans</strong>
+          <p>{{ error() }}</p>
+          <button class="btn btn-sm btn-outline" (click)="loadLoans()">Retry</button>
+        </div>
+      </div>
+    }
+
+    <!-- Loading state -->
+    @if (loading()) {
+      <div class="loading-wrapper">
+        <div class="spinner"></div>
+        <p>Loading loans…</p>
+      </div>
+    }
+
+    <!-- Table -->
+    @if (!loading() && !error()) {
+      <div class="card">
+        <table class="loan-table">
+          <thead>
+            <tr>
+              <th>Loan Amount</th>
+              <th>Current Balance</th>
+              <th>Applicant</th>
+              <th>Status</th>
+              <th class="col-actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (loan of loans(); track loan.id) {
+              <tr>
+                <td class="cell-amount">{{ loan.amount | currency }}</td>
+                <td class="cell-amount">{{ loan.currentBalance | currency }}</td>
+                <td>{{ loan.applicantName }}</td>
+                <td>
+                  <span [class]="'badge badge-' + loan.status">{{ loan.status }}</span>
+                </td>
+                <td class="col-actions">
+                  @if (loan.status === 'active') {
+                    <button class="btn btn-sm btn-ghost" (click)="openPaymentModal(loan)">
+                      Pay
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="5" class="empty-row">No loans found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </main>
+</div>
+
+<!-- ── Create Loan Modal ─────────────────────────────────────────────── -->
+@if (showCreateModal()) {
+  <div class="modal-backdrop" (click)="showCreateModal.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>New Loan Application</h2>
+        <button class="modal-close" (click)="showCreateModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body">
+        @if (createError()) {
+          <div class="alert alert-error alert-sm">{{ createError() }}</div>
+        }
+        <div class="form-group">
+          <label>Applicant Name</label>
+          <input type="text" [(ngModel)]="newApplicant" placeholder="e.g. Maria Silva" />
+        </div>
+        <div class="form-group">
+          <label>Loan Amount</label>
+          <input type="number" [(ngModel)]="newAmount" placeholder="0.00" min="1" step="0.01" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" (click)="showCreateModal.set(false)">Cancel</button>
+        <button class="btn btn-primary" (click)="submitCreateLoan()" [disabled]="creating()">
+          {{ creating() ? 'Creating…' : 'Create Loan' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Payment Modal ──────────────────────────────────────────────────── -->
+@if (showPaymentModal()) {
+  <div class="modal-backdrop" (click)="showPaymentModal.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Make Payment</h2>
+        <button class="modal-close" (click)="showPaymentModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body">
+        @if (paymentLoan(); as loan) {
+          <div class="loan-summary">
+            <span>Applicant: <strong>{{ loan.applicantName }}</strong></span>
+            <span>Balance: <strong>{{ loan.currentBalance | currency }}</strong></span>
+          </div>
+        }
+        @if (paymentError()) {
+          <div class="alert alert-error alert-sm">{{ paymentError() }}</div>
+        }
+        <div class="form-group">
+          <label>Payment Amount</label>
+          <input type="number" [(ngModel)]="paymentAmount" placeholder="0.00" min="0.01" step="0.01" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" (click)="showPaymentModal.set(false)">Cancel</button>
+        <button class="btn btn-primary" (click)="submitPayment()" [disabled]="paymentProcessing()">
+          {{ paymentProcessing() ? 'Processing…' : 'Apply Payment' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

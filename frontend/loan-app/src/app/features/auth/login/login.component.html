@@ -1,0 +1,40 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <h1 class="login-title">Loan Management</h1>
+    <p class="login-subtitle">Sign in to continue</p>
+
+    @if (error()) {
+      <div class="login-error">{{ error() }}</div>
+    }
+
+    <form (ngSubmit)="submit()">
+      <label class="field">
+        <span class="field-label">Username</span>
+        <input
+          type="text"
+          name="username"
+          autocomplete="username"
+          [(ngModel)]="username"
+          [disabled]="loading()"
+          required />
+      </label>
+
+      <label class="field">
+        <span class="field-label">Password</span>
+        <input
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          [(ngModel)]="password"
+          [disabled]="loading()"
+          required />
+      </label>
+
+      <button type="submit" class="login-btn" [disabled]="loading()">
+        {{ loading() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+
+    <p class="login-hint">Demo credentials: <code>admin</code> / <code>Admin&#64;123</code></p>
+  </div>
+</div>
